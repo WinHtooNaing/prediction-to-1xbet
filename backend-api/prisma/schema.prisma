@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model FootballMatch {
+  id                    String    @id @default(cuid())
+  footballDataId        Int       @unique
+  utcDate               DateTime
+  status                String
+  matchday              Int?
+  competitionId         Int
+  competitionCode       String?
+  competitionName       String
+  homeTeamId            Int
+  homeTeamName          String
+  homeTeamShort         String?
+  homeTeamCrest         String?
+  awayTeamId            Int
+  awayTeamName          String
+  awayTeamShort         String?
+  awayTeamCrest         String?
+  homeScore             Int?
+  awayScore             Int?
+  lastUpdated           DateTime?
+  predictionJson        String?
+  predictionGeneratedAt DateTime?
+  syncedAt              DateTime  @default(now())
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([utcDate])
+  @@index([competitionCode, utcDate])
+}
