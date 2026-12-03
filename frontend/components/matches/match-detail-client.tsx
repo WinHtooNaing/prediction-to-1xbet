@@ -4,12 +4,12 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpRight,
-  Check,
+  CircleDot,
   MapPin,
-  ShieldCheck,
   Sparkles,
   Target,
   TrendingUp,
+  UsersRound,
 } from "lucide-react";
 import { TeamBadge } from "@/components/matches/team-badge";
 import { localizeMatch, useLocale, type Locale } from "@/lib/locale-provider";
@@ -216,6 +216,101 @@ function StatComparison({
   );
 }
 
+function GoalMarkets({ match }: { match: Match }) {
+  const { t } = useLocale();
+  const score = match.prediction?.score.match(/^(\d{1,2})\s*[–-]\s*(\d{1,2})$/);
+  if (!score) {
+    return null;
+  }
+
+  const homeGoals = Number(score[1]);
+  const awayGoals = Number(score[2]);
+  const totalGoals = homeGoals + awayGoals;
+  const bothTeamsScore = homeGoals > 0 && awayGoals > 0;
+  const teamScoringPicks = [
+    { team: match.home, goals: homeGoals },
+    { team: match.away, goals: awayGoals },
+  ];
+
+  return (
+    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold">{t("goalMarkets")}</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t("marketsFromScore")}
+          </p>
+        </div>
+        <Target size={18} className="text-primary" aria-hidden="true" />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-border/80 bg-background/50 p-4 sm:col-span-2">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h3 className="text-sm font-medium">{t("totalGoals")}</h3>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {t("projectedGoals", { count: totalGoals })}
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {[1.5, 2.5, 3.5].map((line) => {
+              const pick = totalGoals > line ? t("over") : t("under");
+              return (
+                <div
+                  key={line}
+                  className="rounded-lg border border-primary/20 bg-primary/5 px-2 py-3 text-center"
+                >
+                  <p className="text-xs font-semibold text-primary">
+                    {pick} {line}
+                  </p>
+                  <p className="mt-1 text-[10px] text-muted-foreground">
+                    {t("goalLine")}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-border/80 bg-background/50 p-4">
+          <div className="mb-3 flex items-center gap-2">
+            <CircleDot size={15} className="text-primary" aria-hidden="true" />
+            <h3 className="text-sm font-medium">{t("bothTeamsToScore")}</h3>
+          </div>
+          <p className="text-lg font-semibold text-primary">
+            {bothTeamsScore ? t("yes") : t("no")}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-border/80 bg-background/50 p-4">
+          <div className="mb-3 flex items-center gap-2">
+            <UsersRound size={15} className="text-primary" aria-hidden="true" />
+            <h3 className="text-sm font-medium">{t("teamsToScore")}</h3>
+          </div>
+          <div className="space-y-2">
+            {teamScoringPicks.map(({ team, goals }) => (
+              <div
+                key={team.shortName}
+                className="flex items-center justify-between gap-3 text-xs"
+              >
+                <span className="truncate text-muted-foreground">
+                  {team.shortName}
+                </span>
+                <span className="shrink-0 font-semibold text-foreground">
+                  {goals > 0 ? t("yes") : t("no")}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p className="mt-4 border-t border-border pt-3 text-[10px] leading-5 text-muted-foreground">
+        {t("marketsDisclaimer")}
+      </p>
+    </section>
+  );
+}
+
 export function MatchDetailClient({
   match: sourceMatch,
   predictionError,
@@ -357,9 +452,6 @@ export function MatchDetailClient({
                     </p>
                   </div>
                 </div>
-                <p className="mt-5 max-w-3xl text-sm leading-7 text-foreground/80">
-                  {match.analysis}
-                </p>
               </section>
             ) : (
               <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
@@ -406,40 +498,7 @@ export function MatchDetailClient({
               </section>
             )}
 
-            {match.insights && (
-              <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-                <div className="mb-5 flex items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-base font-semibold">
-                      {t("matchInsights")}
-                    </h2>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {t("insightDescription")}
-                    </p>
-                  </div>
-                  <ShieldCheck
-                    size={18}
-                    className="text-primary"
-                    aria-hidden="true"
-                  />
-                </div>
-                <ul className="space-y-3">
-                  {match.insights.map((insight) => (
-                    <li
-                      key={insight}
-                      className="flex items-start gap-3 rounded-xl border border-border/70 bg-background/40 px-3.5 py-3 text-xs leading-5 text-foreground/80"
-                    >
-                      <Check
-                        size={15}
-                        className="mt-0.5 shrink-0 text-primary"
-                        aria-hidden="true"
-                      />
-                      {insight}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            {match.prediction && <GoalMarkets match={match} />}
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-24">
