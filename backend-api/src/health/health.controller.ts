@@ -19,10 +19,10 @@ export class HealthController {
     } catch (error) {
       const errorName = error instanceof Error ? error.name : 'UnknownError';
       this.logger.error(
-        `SQLite health check failed (${errorName}). Check SQLITE_DATABASE_URL and file permissions.`,
+        `Turso database health check failed (${errorName}). Check TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, and the database connection.`,
       );
       throw new ServiceUnavailableException(
-        'Database connection failed. Check SQLITE_DATABASE_URL and that the database directory is writable.',
+        'Database connection failed. Check TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, and the Turso database connection.',
       );
     }
 

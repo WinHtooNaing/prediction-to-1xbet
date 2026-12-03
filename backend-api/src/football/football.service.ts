@@ -95,7 +95,7 @@ export class FootballService {
     } catch (error) {
       this.logDatabaseFailure(error, 'fixture synchronization');
       throw new ServiceUnavailableException(
-        'Fixture storage is unavailable. Check SQLITE_DATABASE_URL and file permissions; if the database is available, run npm run db:deploy.',
+        'Fixture storage is unavailable. Check TURSO_DATABASE_URL and TURSO_AUTH_TOKEN, and apply any pending SQL migrations with the Turso CLI.',
       );
     }
   }
@@ -110,7 +110,7 @@ export class FootballService {
     } catch (error) {
       this.logDatabaseFailure(error, 'fixture lookup');
       throw new ServiceUnavailableException(
-        'Fixture storage is unavailable. Check SQLITE_DATABASE_URL and file permissions; if the database is available, run npm run db:deploy.',
+        'Fixture storage is unavailable. Check TURSO_DATABASE_URL and TURSO_AUTH_TOKEN, and apply any pending SQL migrations with the Turso CLI.',
       );
     }
   }
@@ -118,7 +118,7 @@ export class FootballService {
   private logDatabaseFailure(error: unknown, operation: string) {
     const errorName = error instanceof Error ? error.name : 'UnknownError';
     this.logger.error(
-      `SQLite ${operation} failed (${errorName}). Check SQLITE_DATABASE_URL, file permissions, and applied migrations.`,
+      `Turso database ${operation} failed (${errorName}). Check TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, and applied migrations.`,
     );
   }
 }

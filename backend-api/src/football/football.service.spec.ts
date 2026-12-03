@@ -125,7 +125,7 @@ describe('FootballService', () => {
     await expect(service.findMatch(102)).resolves.toBeNull();
   });
 
-  it('returns an actionable service-unavailable error when SQLite writes fail', async () => {
+  it('returns an actionable service-unavailable error when database writes fail', async () => {
     prisma.$transaction.mockRejectedValue(
       new Error('database connection failed'),
     );

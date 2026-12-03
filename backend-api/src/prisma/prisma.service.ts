@@ -6,13 +6,11 @@ import { PrismaClient } from '../generated/prisma/client.js';
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor(config: ConfigService) {
-    const url = config.get<string>(
-      'SQLITE_DATABASE_URL',
-      'file:./prisma/dev.db',
-    );
+    const url = config.getOrThrow<string>('TURSO_DATABASE_URL');
+    const authToken = config.getOrThrow<string>('TURSO_AUTH_TOKEN');
 
     super({
-      adapter: new PrismaLibSql({ url }),
+      adapter: new PrismaLibSql({ url, authToken }),
     });
   }
 

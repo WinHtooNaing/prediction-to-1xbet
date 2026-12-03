@@ -1,13 +1,13 @@
 # Football Prediction API
 
-NestJS API for football fixtures. It keeps the football-data.org token on the server and stores synchronized match data in a local SQLite database through Prisma.
+NestJS API for football fixtures. It keeps provider credentials on the server and stores synchronized match data in a Turso libSQL database through Prisma.
 
 ## Setup
 
 1. If `.env.local` does not already exist, copy `.env.example` to `.env.local`.
 2. Set `FOOTBALL_API_TOKEN` to your football-data.org API token.
 3. Set `GROQ_API_KEY` to your Groq API key. Keep it in the backend `.env.local`; never add it to frontend environment variables or client code. `GROQ_MODEL` is optional and defaults to `openai/gpt-oss-20b`.
-4. Set `SQLITE_DATABASE_URL=file:./prisma/dev.db` in `.env.local`. This stores the SQLite database at `prisma/dev.db`.
+4. Create a Turso database and set `TURSO_DATABASE_URL` in `.env.local` to its `libsql://` URL. Add a database auth token as `TURSO_AUTH_TOKEN`; keep both values on the backend.
 5. Install dependencies and generate Prisma Client:
 
    ```bash
@@ -15,13 +15,14 @@ NestJS API for football fixtures. It keeps the football-data.org token on the se
    npm run db:generate
    ```
 
-6. Apply the checked-in database migrations to SQLite:
+6. Apply the checked-in SQL migrations to Turso using the Turso CLI (Prisma Migrate does not deploy directly to Turso). For a new, empty database:
 
    ```bash
-   npm run db:deploy
+   turso db shell prediction-winhtoonaing < prisma/migrations/20261130101000_init/migration.sql
+   turso db shell prediction-winhtoonaing < prisma/migrations/20261130123000_match_predictions/migration.sql
    ```
 
-   The command creates the local database file if needed.
+   Do not reapply migrations to a database that already has these tables/columns.
 
 7. Start the API:
 
@@ -33,10 +34,10 @@ The API listens on port `4000` by default. `FRONTEND_ORIGIN` controls the allowe
 
 ## Endpoints
 
-- `GET /api/health` — verifies the API and SQLite database are available.
-- `GET /api/football/fixtures?dateFrom=YYYY-MM-DD&dateTo=YYYY-MM-DD&competition=PL` — fetches fixtures from football-data.org, upserts them into SQLite, and returns the saved rows. All query parameters are optional.
+- `GET /api/health` — verifies the API and Turso database are available.
+- `GET /api/football/fixtures?dateFrom=YYYY-MM-DD&dateTo=YYYY-MM-DD&competition=PL` — fetches fixtures from football-data.org, upserts them into Turso, and returns the saved rows. All query parameters are optional.
 - `GET /api/football/fixtures/:footballDataId` — returns a previously synchronized fixture.
-- `GET /api/football/fixtures/:footballDataId/prediction` — generates a Groq prediction for an upcoming fixture on first request, saves it in SQLite, and returns the saved prediction on later requests.
+- `GET /api/football/fixtures/:footballDataId/prediction` — generates a Groq prediction for an upcoming fixture on first request, saves it in Turso, and returns the saved prediction on later requests.
 
 The fixtures endpoint uses the football-data.org v4 API and its `X-Auth-Token` header. Provider credentials are never sent to the frontend. Requests can use the provider's rate quota; avoid repeatedly syncing the same date range.
 
@@ -46,10 +47,9 @@ Predictions use only the fixture's competition, teams, and kickoff time; recent 
 
 - `npm run db:validate` — validate the Prisma schema.
 - `npm run db:generate` — generate the Prisma Client.
-- `npm run db:migrate` — create and apply a development migration.
-- `npm run db:deploy` — apply committed migrations to the configured database.
+- `npm run db:migrate` — create a migration against the local SQLite database. Apply generated SQL to Turso with `turso db shell <database-name> < path/to/migration.sql`.
 
-SQLite database files are local development data and are excluded from Git. The previous Postgres migration has been replaced with a SQLite migration.
+Existing local SQLite data is not copied automatically; import it into Turso separately if you need to retain it.
 
 ## Checks
 

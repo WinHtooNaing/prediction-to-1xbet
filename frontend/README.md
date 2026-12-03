@@ -10,7 +10,7 @@ A responsive football fixtures and match-analysis interface. The fixtures page r
 
 ## Connect the backend
 
-1. Start the NestJS API from `../backend-api` and configure its football-data.org and Neon environment variables as described in that project's README.
+1. Start the NestJS API from `../backend-api` and configure its football-data.org and Turso environment variables as described in that project's README.
 2. Set `FOOTBALL_API_URL` in the frontend environment to the API base URL. For local development, copy `.env.example` to `.env.local`; the default URL is `http://localhost:4000/api`.
 3. Start the frontend:
 

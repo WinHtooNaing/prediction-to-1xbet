@@ -149,7 +149,7 @@ export class FootballPredictionService {
     } catch (error) {
       this.logDatabaseFailure(error, 'prediction fixture lookup');
       throw new ServiceUnavailableException(
-        'Fixture storage is unavailable. Check SQLITE_DATABASE_URL and applied migrations.',
+        'Fixture storage is unavailable. Check TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, and applied migrations.',
       );
     }
 
@@ -206,7 +206,7 @@ export class FootballPredictionService {
     } catch (error) {
       this.logDatabaseFailure(error, 'prediction persistence');
       throw new ServiceUnavailableException(
-        'The AI prediction was generated but could not be saved to SQLite.',
+        'The AI prediction was generated but could not be saved to the database.',
       );
     }
 
@@ -216,7 +216,7 @@ export class FootballPredictionService {
   private logDatabaseFailure(error: unknown, operation: string) {
     const errorName = error instanceof Error ? error.name : 'UnknownError';
     this.logger.error(
-      `SQLite ${operation} failed (${errorName}). Check SQLITE_DATABASE_URL and applied migrations.`,
+      `Turso database ${operation} failed (${errorName}). Check TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, and applied migrations.`,
     );
   }
 }
